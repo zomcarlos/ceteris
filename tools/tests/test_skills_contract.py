@@ -36,11 +36,14 @@ REQUIRED_SECTIONS = [
 
 
 class TestSkillsContract(unittest.TestCase):
-    def test_all_17_skills_present_and_follow_rfc_contract(self) -> None:
+    def test_baseline_and_community_skills_follow_rfc_contract(self) -> None:
         found_dirs = {p.name for p in SKILLS_DIR.iterdir() if p.is_dir()}
-        self.assertEqual(found_dirs, EXPECTED_SKILLS)
+        self.assertTrue(
+            EXPECTED_SKILLS.issubset(found_dirs),
+            f"Skills base ausentes: {sorted(EXPECTED_SKILLS - found_dirs)}",
+        )
 
-        for slug in sorted(EXPECTED_SKILLS):
+        for slug in sorted(found_dirs):
             skill_path = SKILLS_DIR / slug / "SKILL.md"
             self.assertTrue(skill_path.is_file(), f"Ausente: {skill_path}")
             content = skill_path.read_text(encoding="utf-8")
@@ -58,6 +61,9 @@ class TestSkillsContract(unittest.TestCase):
             self.assertTrue(fm_lines.get("description"), f"Descricao vazia em {slug}")
             self.assertIn(fm_lines.get("phase"), {"1", "3", "4", "5", "6", "7", "domain", "gate"})
             self.assertTrue(fm_lines.get("subagent"), f"Subagent ausente em {slug}")
+
+            body = content[fm_match.end() :].strip()
+            self.assertGreaterEqual(len(body), 250, f"Conteudo curto/generico demais em {slug}")
 
             for section in REQUIRED_SECTIONS:
                 self.assertIn(section, content, f"Secao '{section}' ausente em {slug}")
