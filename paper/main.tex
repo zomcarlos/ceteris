@@ -1,0 +1,44 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{setspace}
+\onehalfspacing
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{assumption}{Assumption}
+
+\title{Título Provisório do Artigo}
+\author{Autor(es)}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent Resumo estruturado (pergunta, método, dados e resultado principal). \\
+\textbf{JEL Classification:} C00, O00. \\
+\textbf{Keywords:} palavra-chave 1; palavra-chave 2.
+\end{abstract}
+
+\input{sections/01_intro}
+\input{sections/02_lit}
+\input{sections/03_method}
+\input{sections/04_results}
+\input{sections/05_conclusion}
+
+\bibliographystyle{apalike}
+\bibliography{refs}
+
+\end{document}
