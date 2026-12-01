@@ -1,0 +1,59 @@
+name: Ceteris CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install Ceteris CLI (editable, zero external runtime deps)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Validate 17+ Skills YAML frontmatter and RFC-001 contract
+        run: |
+          ceteris skills validate
+          ceteris skills list
+          ceteris doctor --skip-network
+
+      - name: Run unit test suite
+        run: python -m unittest discover -s tools/tests -v
+
+      - name: Verify clean template baseline passes Integrity Gate
+        run: |
+          ceteris status
+          ceteris check
+
+      - name: Veto regression test (examples/veto-demo must exit 1 with VETO)
+        run: |
+          set +e
+          OUTPUT=$(ceteris check --root examples/veto-demo 2>&1)
+          EXIT_CODE=$?
+          set -e
+          echo "$OUTPUT"
+          if [ "$EXIT_CODE" -ne 1 ]; then
+            echo "Expected exit code 1 (VETO), got $EXIT_CODE"
+            exit 1
+          fi
+          echo "$OUTPUT" | grep -q "VERDICT: VETO"
+          echo "$OUTPUT" | grep -q "silva2024fake"
+          echo "$OUTPUT" | grep -q "REESCRITA_HUMANA"
+          echo "$OUTPUT" | grep -q "delve into"
