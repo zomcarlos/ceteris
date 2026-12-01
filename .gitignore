@@ -34,6 +34,9 @@ paper/**/*.vrb
 # Caches e arquivos temporarios (Python / R / Julia / Stata / OS)
 __pycache__/
 *.py[cod]
+*.egg-info/
+build/
+dist/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
