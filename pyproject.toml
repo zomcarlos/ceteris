@@ -33,6 +33,11 @@ classifiers = [
 ]
 dependencies = []
 
+[project.urls]
+Homepage = "https://github.com/zomcarlos/ceteris"
+Repository = "https://github.com/zomcarlos/ceteris"
+Issues = "https://github.com/zomcarlos/ceteris/issues"
+
 [project.scripts]
 ceteris = "ceteris.cli:main"
 

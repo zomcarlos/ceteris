@@ -1,6 +1,6 @@
 # Ceteris
 
-[![CI](https://img.shields.io/github/actions/workflow/status/csmzomer/ceteris/ci.yml?branch=main&label=CI)](.github/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/zomcarlos/ceteris/ci.yml?branch=main&label=CI)](.github/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](pyproject.toml)
 [![Zero Paid APIs](https://img.shields.io/badge/APIs-Zero%20Paid%20APIs-2ea44f.svg)](#cli-reference)
@@ -68,7 +68,7 @@ ceteris check
 ### Option B — Standalone CLI on Any Compatible LaTeX Project
 
 ```bash
-git clone https://github.com/csmzomer/ceteris.git
+git clone https://github.com/zomcarlos/ceteris.git
 pip install -e ./ceteris
 ceteris check --root /path/to/your-paper
 ```
