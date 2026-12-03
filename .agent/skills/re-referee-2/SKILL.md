@@ -1,37 +1,37 @@
 ---
 name: re-referee-2
-description: Use na Fase 7 (após PASS no Gate B) para simular parecer crítico rigoroso de periódico de Economia sobre identificação, teoria, dados e contribuição.
+description: Use in Phase 7 (after Gate B PASS) to write a rigorous hostile referee report challenging identification, theory, data, and marginal contribution.
 phase: 7
 subagent: audit-agent
 ---
 
-# RE — Referee #2 (Parecer Crítico Hostil)
+# RE — Referee #2 (Hostile Peer Review)
 
-## Objetivo
-Submeter o manuscrito completo e auditado a um parecer crítico rigoroso no padrão de periódicos seletivos de Economia, expondo fragilidades técnicas antes do envio real.
+## Objective
+Subject the audited manuscript to an uncompromising top-journal Economics referee report, exposing methodological and expositional weaknesses before journal submission.
 
-## Entradas Obrigatórias
-- `STATE.md` (`gate_human_voice == "COMPLETED"` e `gate_b_manuscript_in == "PASS"`)
+## Required Inputs
+- `STATE.md` (`gate_human_voice == "COMPLETED"` and `gate_b_manuscript_in == "PASS"`)
 - `paper/main.tex`, `paper/sections/*.tex`, `paper/tables/`, `paper/figures/`, `paper/refs.bib`
 - `artifacts/01_design.md`, `03_rigor_audit.md`, `06_integrity_audit.md`
 
-## Procedimento
-1. Ler `STATE.md` e recusar execução se `gate_human_voice != "COMPLETED"` ou `gate_b_manuscript_in != "PASS"`.
-2. Avaliar impiedosamente cinco dimensões:
-   - **Contribuição marginal:** o que realmente se aprende além da literatura já citada em `refs.bib`?
-   - **Validade interna / Identificação:** qual hipótese não testável sustenta o resultado e qual história alternativa gera o mesmo sinal empírico?
-   - **Inferência e Dados:** perda amostral, erros de medida, poder estatístico, múltiplos testes de hipóteses, escolhas arbitrárias de janela/banda/funcional.
-   - **Coerência Teoria–Evidência:** a especificação estimada deriva de fato do mecanismo econômico enunciado?
-   - **Exposição e Tabelas:** clareza das notas de tabelas, precisão terminológica e concisão.
-3. Classificar as críticas em **Objeções Maiores** (potencialmente fatais / exigem reestimação ou reenquadramento) e **Objeções Menores** (exposição, notas, citações adicionais), propondo para cada objeção maior o teste factível ou recuo de escopo necessário.
+## Procedure
+1. Read `STATE.md` and refuse execution if `gate_human_voice != "COMPLETED"` or `gate_b_manuscript_in != "PASS"`.
+2. Critically evaluate five dimensions:
+   - **Marginal Contribution:** what is genuinely learned beyond the literature already cited in `refs.bib`?
+   - **Internal Validity / Identification:** which untestable assumption carries the result, and what alternative economic story produces the same empirical pattern?
+   - **Inference & Data:** sample attrition, measurement error, statistical power, multiple hypothesis testing, and sensitivity to arbitrary windows/bandwidths/functional forms.
+   - **Theory–Evidence Link:** does the estimated specification actually follow from the claimed mechanism?
+   - **Exposition & Tables:** clarity of table notes, terminological precision, and conciseness.
+3. Partition critiques into **Major Objections** (`M1..Mk`, potentially fatal / requiring re-estimation or scope pullback) and **Minor Objections** (`m1..mj`, exposition, notes, additional references), naming a concrete test or mitigation for every major point.
 
-## Regras e Restrições
-- Operação estritamente **read-only** sobre `paper/` e `code/`; escreva exclusivamente em `artifacts/05_referee_report.md`.
-- Proibido suavizar falhas metodológicas reais com elogios genéricos.
+## Rules and Constraints
+- Strictly **read-only** over `paper/` and `code/`; write exclusively to `artifacts/05_referee_report.md`.
+- Never soften real methodological flaws with generic praise.
 
-## Formato de Saída
-- Arquivo alvo: `artifacts/05_referee_report.md`
-- Estrutura obrigatória: `Recomendação Simulada` (`Reject` | `Major Revision` | `Minor Revision`), `## 1. Resumo Crítico da Contribuição`, `## 2. Objeções Maiores` (numeradas `M1..Mk`) e `## 3. Objeções Menores` (`m1..mj`).
+## Output Format
+- Target file: `artifacts/05_referee_report.md`
+- Required structure: `Simulated Recommendation` (`Reject` | `Major Revision` | `Minor Revision`), `## 1. Critical Summary of Contribution`, `## 2. Major Objections` (`M1..Mk`), and `## 3. Minor Objections` (`m1..mj`).
 
-## Critério de Conclusão
-- `artifacts/05_referee_report.md` contém objeções acionáveis ancoradas em seções/tabelas específicas do manuscrito, em até ~1.500 tokens.
+## Completion Criteria
+- `artifacts/05_referee_report.md` delivers actionable objections anchored to specific sections/tables within ~1,500 tokens.

@@ -1,9 +1,9 @@
 # Cover Letter
 
-- **Periódico:** TBD
-- **Título:** TBD
-- **Códigos JEL:** TBD
+- **Journal:** TBD
+- **Title:** TBD
+- **JEL Codes:** TBD
 
-Prezado(a) Editor(a),
+Dear Editor,
 
-[Síntese objetiva da pergunta de pesquisa, estratégia metodológica, achado principal e aderência ao escopo da revista.]
+[Concise summary of the research question, identification strategy, headline empirical/theoretical finding, and fit with the target journal.]

@@ -85,7 +85,8 @@ class TestCeterisCli(unittest.TestCase):
             (root / "paper" / "refs.bib").write_text("", encoding="utf-8")
             (root / "paper" / "sections" / "03_method.tex").write_text(
                 "Following \\cite{silva2024fake}, it is worth noting our sample.\n"
-                "% [REESCRITA HUMANA | motivo: explicitar identificacao]\n",
+                "% [HUMAN REWRITE | reason: explain identification]\n"
+                "% [REESCRITA HUMANA | motivo: compatibilidade pt-BR]\n",
                 encoding="utf-8",
             )
             out = io.StringIO()
@@ -95,7 +96,7 @@ class TestCeterisCli(unittest.TestCase):
             report = out.getvalue()
             self.assertIn("VERDICT: VETO", report)
             self.assertIn("silva2024fake", report)
-            self.assertIn("REESCRITA_HUMANA", report)
+            self.assertEqual(report.count("[HUMAN_REWRITE]"), 2)
             self.assertIn("it is worth noting", report)
 
     def test_skills_list_validate_and_doctor(self) -> None:

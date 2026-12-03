@@ -1,4 +1,4 @@
-"""Orquestrador deterministico sobre tools/ e descoberta/validacao de skills."""
+"""Deterministic runner orchestrating tools/ and skill discovery/validation."""
 
 from __future__ import annotations
 
@@ -16,17 +16,17 @@ from tools.query_openalex import WorkRecord, search_works, to_bibtex
 
 PACKAGE_REPO_ROOT = Path(__file__).resolve().parents[1]
 
-HUMAN_TAG_RE = re.compile(r"\[REESCRITA HUMANA[^\]]*\]", re.IGNORECASE)
+HUMAN_TAG_RE = re.compile(r"\[(?:HUMAN REWRITE|REESCRITA HUMANA)[^\]]*\]", re.IGNORECASE)
 TBD_TOKEN_RE = re.compile(r"(?<!\w)TBD(?!\w)")
 COMMENT_RE = re.compile(r"(?<!\\)%.*")
 
 REQUIRED_SKILL_SECTIONS = (
-    "## Objetivo",
-    "## Entradas Obrigatórias",
-    "## Procedimento",
-    "## Regras e Restrições",
-    "## Formato de Saída",
-    "## Critério de Conclusão",
+    "## Objective",
+    "## Required Inputs",
+    "## Procedure",
+    "## Rules and Constraints",
+    "## Output Format",
+    "## Completion Criteria",
 )
 VALID_SKILL_PHASES = {"1", "2", "3", "4", "5", "6", "7", "domain", "gate"}
 
@@ -84,7 +84,7 @@ def resolve_skills_dir(root: Path) -> Path:
 
 def discover_skills(skills_dir: Path) -> tuple[list[SkillInfo], list[str]]:
     if not skills_dir.is_dir():
-        return [], [f"Diretório de skills não encontrado: {skills_dir}"]
+        return [], [f"Skills directory not found: {skills_dir}"]
 
     skills: list[SkillInfo] = []
     errors: list[str] = []
@@ -94,13 +94,13 @@ def discover_skills(skills_dir: Path) -> tuple[list[SkillInfo], list[str]]:
             continue
         skill_md = entry / "SKILL.md"
         if not skill_md.is_file():
-            errors.append(f"{entry.name}: arquivo SKILL.md ausente.")
+            errors.append(f"{entry.name}: missing SKILL.md.")
             continue
 
         content = skill_md.read_text(encoding="utf-8")
         fm_match = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n", content, flags=re.DOTALL)
         if not fm_match:
-            errors.append(f"{entry.name}: frontmatter YAML inválido ou ausente.")
+            errors.append(f"{entry.name}: missing or invalid YAML frontmatter.")
             continue
 
         meta: dict[str, str] = {}
@@ -108,7 +108,7 @@ def discover_skills(skills_dir: Path) -> tuple[list[SkillInfo], list[str]]:
             if not line.strip():
                 continue
             if ":" not in line:
-                errors.append(f"{entry.name}: linha inválida no frontmatter: '{line}'.")
+                errors.append(f"{entry.name}: invalid frontmatter line: '{line}'.")
                 continue
             k, v = line.split(":", 1)
             meta[k.strip()] = v.strip().strip('"').strip("'")
@@ -119,21 +119,21 @@ def discover_skills(skills_dir: Path) -> tuple[list[SkillInfo], list[str]]:
         subagent = meta.get("subagent", "")
 
         if name != entry.name:
-            errors.append(f"{entry.name}: campo 'name' ('{name}') difere do diretório.")
+            errors.append(f"{entry.name}: frontmatter 'name' ('{name}') does not match directory.")
         if not desc:
-            errors.append(f"{entry.name}: campo 'description' vazio.")
+            errors.append(f"{entry.name}: empty 'description' field.")
         if phase not in VALID_SKILL_PHASES:
-            errors.append(f"{entry.name}: campo 'phase' inválido ('{phase}').")
+            errors.append(f"{entry.name}: invalid 'phase' value ('{phase}').")
         if not subagent:
-            errors.append(f"{entry.name}: campo 'subagent' vazio.")
+            errors.append(f"{entry.name}: empty 'subagent' field.")
 
         for section in REQUIRED_SKILL_SECTIONS:
             if section not in content:
-                errors.append(f"{entry.name}: seção obrigatória ausente ('{section}').")
+                errors.append(f"{entry.name}: missing required section ('{section}').")
 
         body_after_fm = content[fm_match.end() :].strip()
         if len(body_after_fm) < 250:
-            errors.append(f"{entry.name}: conteúdo excessivamente curto/genérico (<250 caracteres).")
+            errors.append(f"{entry.name}: skill body too short/generic (<250 chars).")
 
         prefix = entry.name.split("-", 1)[0].upper()
         skills.append(
@@ -180,7 +180,7 @@ def scan_pending_markers(text: str, source_name: str) -> list[MarkerIssue]:
                 MarkerIssue(
                     file=source_name,
                     line=line_no,
-                    kind="REESCRITA_HUMANA",
+                    kind="HUMAN_REWRITE",
                     snippet=raw_line.strip()[:120],
                 )
             )
@@ -248,11 +248,11 @@ def format_integrity_report(report: IntegrityReport) -> str:
     for ref in report.missing_id_citations:
         lines.append(f"       - {ref.file}:{ref.line}: cited key '{ref.key}' lacks 'doi' or 'url' in paper/refs.bib")
 
-    lines.append(f"[{'PASS' if markers_ok else 'VETO'}] 2. Pending Markers ([REESCRITA HUMANA] / TBD)")
+    lines.append(f"[{'PASS' if markers_ok else 'VETO'}] 2. Pending Markers ([HUMAN REWRITE] / TBD)")
     for issue in report.marker_issues:
         lines.append(f"       - {issue.file}:{issue.line}: [{issue.kind}] {issue.snippet}")
 
-    lines.append(f"[{'PASS' if cliches_ok else 'VETO'}] 3. AI Lexical Clichés (PT-BR / EN-US)")
+    lines.append(f"[{'PASS' if cliches_ok else 'VETO'}] 3. AI Lexical Clichés (EN-US / PT-BR)")
     for m in report.cliche_matches:
         lines.append(f"       - {m.file}:{m.line}: [{m.language}] \"{m.phrase}\" -> {m.snippet}")
 

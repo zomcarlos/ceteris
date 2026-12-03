@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Consulta gratuita OpenAlex e Crossref com geracao de BibTeX limpo (RFC-001)."""
+"""Zero-cost OpenAlex and Crossref client with clean BibTeX generation."""
 
 from __future__ import annotations
 
@@ -183,7 +183,7 @@ def parse_crossref_work(msg: dict) -> WorkRecord:
 
 
 def _fetch_json(url: str, mailto: str, timeout: float) -> dict:
-    ua = "econ-paper-framework/1.0"
+    ua = "ceteris/0.1.0"
     if mailto:
         ua += f" (mailto:{mailto})"
     req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "application/json"})
@@ -223,7 +223,7 @@ def search_works(query: str, limit: int = 5, mailto: str = "", timeout: float = 
 
 def format_results_markdown(works: list[WorkRecord]) -> str:
     if not works:
-        return "Nenhum resultado encontrado.\n"
+        return "No results found.\n"
     blocks: list[str] = []
     used_keys: set[str] = set()
     for idx, w in enumerate(works, start=1):
@@ -238,26 +238,26 @@ def format_results_markdown(works: list[WorkRecord]) -> str:
         authors_short = "; ".join(w.authors[:4]) + (" et al." if len(w.authors) > 4 else "")
         blocks.append(
             f"### {idx}. {w.title}\n"
-            f"- **Autores:** {authors_short or 'N/D'}\n"
-            f"- **Ano / Veículo:** {w.year or 'N/D'} — {w.venue or 'Working Paper / Outros'}\n"
-            f"- **Citações:** {w.citations} | **DOI:** `{w.doi or 'N/A'}`\n\n"
+            f"- **Authors:** {authors_short or 'N/A'}\n"
+            f"- **Year / Venue:** {w.year or 'N/A'} — {w.venue or 'Working Paper / Other'}\n"
+            f"- **Citations:** {w.citations} | **DOI:** `{w.doi or 'N/A'}`\n\n"
             f"```bibtex\n{to_bibtex(w, key=key)}\n```"
         )
     return "\n\n".join(blocks) + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Consulta gratuita OpenAlex/Crossref com saida BibTeX.")
+    parser = argparse.ArgumentParser(description="Free OpenAlex/Crossref query with BibTeX output.")
     group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--query", "-q", help="Termo de busca bibliografica.")
-    group.add_argument("--doi", "-d", help="DOI exato para validacao e extracao BibTeX.")
-    parser.add_argument("--limit", "-n", type=int, default=5, help="Maximo de resultados (padrao: 5).")
+    group.add_argument("--query", "-q", help="Bibliographic search query.")
+    group.add_argument("--doi", "-d", help="Exact DOI for metadata validation and BibTeX export.")
+    parser.add_argument("--limit", "-n", type=int, default=5, help="Max results (default: 5).")
     parser.add_argument(
         "--mailto",
         default=os.environ.get("OPENALEX_MAILTO", ""),
-        help="E-mail opcional para polite pool da OpenAlex/Crossref.",
+        help="Optional email for OpenAlex/Crossref polite pool.",
     )
-    parser.add_argument("--timeout", type=float, default=15.0, help="Timeout HTTP em segundos.")
+    parser.add_argument("--timeout", type=float, default=15.0, help="HTTP timeout in seconds.")
     args = parser.parse_args(argv)
 
     try:
@@ -267,7 +267,7 @@ def main(argv: list[str] | None = None) -> int:
             else search_works(args.query, limit=args.limit, mailto=args.mailto, timeout=args.timeout)
         )
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-        sys.stderr.write(f"Erro ao consultar API academica: {exc}\n")
+        sys.stderr.write(f"Error querying academic API: {exc}\n")
         return 1
 
     sys.stdout.write(format_results_markdown(works))

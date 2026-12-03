@@ -1,7 +1,7 @@
-# Dados do Projeto (`data/`)
+# Project Data (`data/`)
 
-Arquivos em `data/raw/` são ignorados pelo Git para proteger dados pesados ou restritos. Nunca versione microdados identificados ou credenciais.
+Files inside `data/raw/` are gitignored to avoid versioning large or restricted datasets. Never commit personally identifiable microdata or API credentials.
 
-## Instruções de Reprodução de Dados Brutos
-1. Documente aqui os links públicos, APIs oficiais (IBGE, BCB, Ipeadata, RAIS/CAGED públicos, World Bank, FRED, etc.), versão/data de extração e hashes SHA-256 dos arquivos colocados em `data/raw/`.
-2. Toda transformação entre `data/raw/` e as tabelas/modelos finais deve ser integralmente executada via scripts versionados em `code/scripts/` e registrada em `artifacts/04_data_lineage.md`.
+## Raw Data Reproduction Instructions
+1. Document public URLs, official API endpoints (FRED, World Bank, IPUMS, IBGE, BCB, etc.), extraction dates/versions, and SHA-256 checksums for every file placed in `data/raw/`.
+2. Every transformation between `data/raw/` and final estimation datasets must run through versioned scripts in `code/scripts/` and be documented in `artifacts/04_data_lineage.md`.

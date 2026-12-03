@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validador deterministico de citacoes LaTeX contra BibTeX (RFC-001)."""
+"""Deterministic validator for LaTeX citations against paper/refs.bib."""
 
 from __future__ import annotations
 
@@ -160,55 +160,55 @@ def audit_bibliography(tex_files: list[Path], bib_path: Path) -> tuple[bool, str
     unique_keys = sorted({c.key for c in citations})
 
     lines = [
-        "# Auditoria Bibliográfica (`check_bib.py`)",
+        "# Bibliography Audit (`check_bib.py`)",
         "",
         f"- **Status:** `{verdict}`",
-        f"- **Arquivos `.tex` inspecionados:** {len(tex_files)}",
-        f"- **Ocorrências de citação:** {len(citations)} ({len(unique_keys)} chaves únicas)",
-        f"- **Entradas em `{bib_path.as_posix()}`:** {len(bib_entries)}",
+        f"- **`.tex` files scanned:** {len(tex_files)}",
+        f"- **Citation occurrences:** {len(citations)} ({len(unique_keys)} unique keys)",
+        f"- **Entries in `{bib_path.as_posix()}`:** {len(bib_entries)}",
         "",
     ]
 
     if passed:
-        lines.append("Nenhuma violação bibliográfica encontrada.")
+        lines.append("No bibliography violations found.")
     else:
         if orphans:
-            lines.append("## Chaves Órfãs (ausentes em `refs.bib`)")
+            lines.append("## Orphan Keys (missing from `refs.bib`)")
             for ref in orphans:
                 lines.append(f"- `{ref.file}:{ref.line}` -> `{ref.key}`")
             lines.append("")
         if missing_id:
-            lines.append("## Entradas Citadas sem `doi` ou `url`")
+            lines.append("## Cited Entries Missing `doi` or `url`")
             seen: set[str] = set()
             for ref in missing_id:
                 if ref.key not in seen:
                     seen.add(ref.key)
-                    lines.append(f"- `{ref.key}` (primeira citação em `{ref.file}:{ref.line}`)")
+                    lines.append(f"- `{ref.key}` (first cited at `{ref.file}:{ref.line}`)")
             lines.append("")
 
     return passed, "\n".join(lines).rstrip() + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Valida citacoes LaTeX contra paper/refs.bib.")
+    parser = argparse.ArgumentParser(description="Validate LaTeX citations against paper/refs.bib.")
     parser.add_argument(
         "--tex-dir",
         type=Path,
         default=Path("paper/sections"),
-        help="Diretorio contendo arquivos .tex (padrao: paper/sections).",
+        help="Directory containing .tex files (default: paper/sections).",
     )
     parser.add_argument(
         "--tex",
         type=Path,
         action="append",
         default=[],
-        help="Arquivo .tex adicional para inspecionar (pode ser repetido).",
+        help="Additional .tex file to scan (repeatable).",
     )
     parser.add_argument(
         "--bib",
         type=Path,
         default=Path("paper/refs.bib"),
-        help="Caminho para o arquivo BibTeX (padrao: paper/refs.bib).",
+        help="Path to the BibTeX file (default: paper/refs.bib).",
     )
     args = parser.parse_args(argv)
 

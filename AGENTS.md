@@ -1,23 +1,23 @@
-# AGENTS.md — Governança e Roteamento Multiagente (RFC-001)
+# AGENTS.md — Multi-Agent Governance and Routing (Ceteris)
 
-Este repositório opera sob o padrão **Artifact-Driven Multi-Agent Pipeline** para pesquisa e redação acadêmica em Economia. As regras complementares de execução residem em `.agent/rules/core.md`.
+This repository implements an **Artifact-Driven Multi-Agent Pipeline** for rigorous economic research and academic writing. Mandatory runtime invariants live in `.agent/rules/core.md`.
 
-## 1. Invariantes Globais
-1. **State-First:** todo agente ou subagente deve ler `STATE.md` antes de iniciar qualquer tarefa e recusar execução se o gate exigido para a fase atual não estiver `APPROVED` (ou `PASS`, no caso de gates automáticos). Nenhum agente pode alterar um `human_gate` para `APPROVED` — essa transição é exclusiva do pesquisador.
-2. **No Fabrication:** é estritamente proibido inventar chaves BibTeX, DOIs, URLs, estatísticas descritivas, coeficientes, erros-padrão, $p$-valores, tamanhos amostrais ou demonstrações matemáticas não verificadas.
-3. **Minimal Handoffs:** artefatos em `artifacts/` atuam como contratos entre fases e devem ser densos, estruturados e limitados a ~1.500 tokens por arquivo (exceto matrizes bibliográficas extensas ou tabelas brutas).
-4. **Veto Authority:** o status `VETO` emitido pela skill `in-integridade-veto` bloqueia imediatamente o avanço de fase até a resolução integral de todas as pendências em `artifacts/06_integrity_audit.md`.
+## 1. Global Invariants
+1. **State-First:** every agent or subagent must read `STATE.md` before executing any task and refuse execution if the prerequisite gate is not `APPROVED` (or `PASS` for automated gates). No agent may set a human gate to `APPROVED` or `COMPLETED` — those transitions belong exclusively to the researcher.
+2. **No Fabrication:** strictly forbidden to invent BibTeX keys, DOIs, URLs, descriptive statistics, regression coefficients, standard errors, $p$-values, sample sizes, or unverified mathematical proofs.
+3. **Minimal Handoffs:** artifacts in `artifacts/` serve as phase contracts and must stay dense, structured, and capped at ~1,500 tokens per file (except extensive literature matrices or raw output tables).
+4. **Veto Authority:** a `VETO` verdict emitted by `in-integrity-veto` blocks phase progression immediately until every violation in `artifacts/06_integrity_audit.md` is resolved.
 
-## 2. Topologia de Subagentes e Menor Privilégio
+## 2. Subagent Topology and Least Privilege
 
-| Subagente | Skills Autorizadas | Permissões de Escrita | Permissões de Leitura |
+| Subagent | Authorized Skills | Write Permissions | Read Permissions |
 | :--- | :--- | :--- | :--- |
-| `research-agent` | `OR`, `RV`, `LT` + `active_domains` | `artifacts/01_design.md`, `artifacts/02_lit_matrix.md`, `paper/refs.bib` | `STATE.md`, MCPs/APIs acadêmicas gratuitas |
-| `empirical-agent` | `RG`, `DD`, `MT`, `CD`, `VZ` + `active_domains` | `artifacts/03_rigor_audit.md`, `artifacts/04_data_lineage.md`, `code/`, `paper/tables/`, `paper/figures/`, blocos formais em `paper/sections/` | `STATE.md`, `artifacts/01_design.md`, `artifacts/02_lit_matrix.md`, `data/` |
-| `writing-agent` | `EC`, `DN`, `SB` + `active_domains` | `paper/main.tex`, `paper/sections/`, `paper/submission/` | `STATE.md`, `artifacts/01..04*`, `code/outputs/`, `paper/refs.bib`, `paper/tables/`, `paper/figures/` |
-| `audit-agent` | `RE`, `IN` + `active_domains` | `artifacts/05_referee_report.md`, `artifacts/06_integrity_audit.md`, campo de gates `IN` em `STATE.md` | Read-only em todo o repositório (`paper/`, `code/`, `artifacts/`, `STATE.md`) |
+| `research-agent` | `or-advisor`, `rv-journals-jel`, `lt-literature-review` + `active_domains` | `artifacts/01_design.md`, `artifacts/02_lit_matrix.md`, `paper/refs.bib` | `STATE.md`, free academic APIs/MCPs (OpenAlex, Crossref, local Zotero) |
+| `empirical-agent` | `rg-methodological-rigor`, `dd-data-lineage`, `mt-math-formalization`, `cd-econometric-code`, `vz-tables-figures` + `active_domains` | `artifacts/03_rigor_audit.md`, `artifacts/04_data_lineage.md`, `code/`, `paper/tables/`, `paper/figures/`, formal math blocks in `paper/sections/` | `STATE.md`, `artifacts/01_design.md`, `artifacts/02_lit_matrix.md`, `data/` |
+| `writing-agent` | `ec-scientific-writing`, `dn-dense-anti-ai-prose`, `sb-submission` + `active_domains` | `paper/main.tex`, `paper/sections/`, `paper/submission/` | `STATE.md`, `artifacts/01..04*`, `code/outputs/`, `paper/refs.bib`, `paper/tables/`, `paper/figures/` |
+| `audit-agent` | `re-referee-2`, `in-integrity-veto` + `active_domains` | `artifacts/05_referee_report.md`, `artifacts/06_integrity_audit.md`, automated `IN` gate fields in `STATE.md` | Strictly **read-only** across the repository (`paper/`, `code/`, `artifacts/`, `STATE.md`) |
 
-## 3. Protocolo de Roteamento por Fase
-- Carregue apenas as skills correspondentes à fase ativa em `STATE.md` e os domínios listados em `active_domains` (máximo de 2 entre `TE`, `EM`, `DV`, `EI`).
-- Utilize os pontos de entrada em `.agent/workflows/` (`/init-paper`, `/phase-1-concepcao`, `/phase-3-literatura`, `/phase-4-analise`, `/phase-5-visualizacao`, `/phase-6-redacao`, `/gate-integridade`, `/phase-7-revisao`).
-- Restrição de custo: opere exclusivamente com ferramentas locais (`tools/*.py`, compilador LaTeX local) e APIs gratuitas (OpenAlex, Crossref, Zotero local).
+## 3. Phase Routing Protocol
+- Load only the skills belonging to the active phase in `STATE.md` plus up to 2 domain skills listed in `active_domains` (e.g., `TE`, `EM`, `DV`, `EI`).
+- Use the phase playbooks in `.agent/workflows/` (`init-paper.md`, `phase-1-conception.md`, `phase-3-literature.md`, `phase-4-analysis.md`, `phase-5-visualization.md`, `phase-6-writing.md`, `integrity-gate.md`, `phase-7-review.md`).
+- Zero-cost constraint: operate exclusively on local tools (`ceteris`, `tools/*.py`, local LaTeX) and free public APIs (OpenAlex, Crossref, local Zotero).

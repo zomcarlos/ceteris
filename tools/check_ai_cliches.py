@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Detector lexical configuravel de cliches de LLM em PT-BR e EN-US (RFC-001)."""
+"""Configurable lexical scanner for EN-US and PT-BR LLM clichés in LaTeX."""
 
 from __future__ import annotations
 
@@ -71,7 +71,7 @@ def load_dictionary(config_path: Path | None, merge_defaults: bool = True) -> di
     custom = json.loads(config_path.read_text(encoding="utf-8"))
     for lang, terms in custom.items():
         if not isinstance(terms, list):
-            raise ValueError(f"Lista invalida para o idioma '{lang}' em {config_path}")
+            raise ValueError(f"Invalid term list for language '{lang}' in {config_path}")
         existing = {t.lower() for t in base.get(lang, [])}
         merged = list(base.get(lang, []))
         for term in terms:
@@ -136,13 +136,13 @@ def collect_tex_files(targets: list[Path]) -> list[Path]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Detecta cliches lexicais de IA em arquivos .tex.")
-    parser.add_argument("paths", nargs="*", type=Path, help="Arquivos ou diretorios .tex (padrao: paper/sections).")
-    parser.add_argument("--config", type=Path, default=None, help="JSON opcional com cliches extras ou customizados.")
+    parser = argparse.ArgumentParser(description="Detect LLM lexical clichés in .tex files.")
+    parser.add_argument("paths", nargs="*", type=Path, help="Target .tex files or directories (default: paper/sections).")
+    parser.add_argument("--config", type=Path, default=None, help="Optional JSON file with custom clichés.")
     parser.add_argument(
         "--replace-defaults",
         action="store_true",
-        help="Usar apenas os termos de --config em vez de mesclar com o dicionario padrao.",
+        help="Use only terms from --config instead of merging with built-in defaults.",
     )
     args = parser.parse_args(argv)
 
@@ -154,10 +154,10 @@ def main(argv: list[str] | None = None) -> int:
         all_matches.extend(scan_text(tex_file.read_text(encoding="utf-8"), tex_file.as_posix(), dictionary))
 
     if not all_matches:
-        sys.stdout.write(f"OK: 0 clichês detectados em {len(files)} arquivo(s).\n")
+        sys.stdout.write(f"OK: 0 clichés detected across {len(files)} file(s).\n")
         return 0
 
-    sys.stdout.write(f"ALERTA: {len(all_matches)} clichê(s) de IA detectado(s):\n")
+    sys.stdout.write(f"ALERT: {len(all_matches)} AI cliché(s) detected:\n")
     for m in all_matches:
         sys.stdout.write(f"{m.file}:{m.line}: [{m.language}] \"{m.phrase}\" -> {m.snippet}\n")
     return 1

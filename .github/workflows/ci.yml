@@ -55,5 +55,5 @@ jobs:
           fi
           echo "$OUTPUT" | grep -q "VERDICT: VETO"
           echo "$OUTPUT" | grep -q "silva2024fake"
-          echo "$OUTPUT" | grep -q "REESCRITA_HUMANA"
+          echo "$OUTPUT" | grep -q "HUMAN_REWRITE"
           echo "$OUTPUT" | grep -q "delve into"

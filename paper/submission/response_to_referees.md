@@ -1,5 +1,5 @@
 # Response to Referees
 
-| Ponto | Objeção / Comentário (`05_referee_report.md`) | Ação Executada | Localização no Manuscrito |
+| Item | Objection / Comment (`05_referee_report.md`) | Action Taken | Manuscript Location |
 | :---: | :--- | :--- | :--- |
-| R1.1 | TBD | TBD | TBD |
+| M1 | TBD | TBD | TBD |

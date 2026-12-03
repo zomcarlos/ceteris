@@ -1,13 +1,13 @@
-# 06 — Auditoria Binária de Integridade (`IN`)
+# 06 — Binary Integrity Audit (`IN`)
 
-- **Veredito:** `PENDING` (`PASS` | `VETO`)
-- **Alvo Auditado:** `TBD` (`Gate A - Empírico` | `Gate B - Manuscrito`)
+- **Verdict:** `PENDING` (`PASS` | `VETO`)
+- **Audit Target:** `TBD` (`Gate A - Empirical` | `Gate B - Manuscript`)
 
-## Checklist Determinístico
-- [ ] **1. Bibliografia (`check_bib.py`):** chaves `.tex` presentes em `paper/refs.bib` com `doi` ou `url`.
-- [ ] **2. Lastro Numérico (*Evidence Binding*):** todos os valores em texto/tabelas conferem com `code/outputs/`.
-- [ ] **3. Escopo Causal:** linguagem compatível com a classificação em `artifacts/03_rigor_audit.md`.
-- [ ] **4. Marcações Pendentes:** ausência de `[REESCRITA HUMANA]` e `TBD` no manuscrito auditado.
+## Deterministic Checklist
+- [ ] **1. Bibliography (`check_bib.py`):** all `.tex` citations exist in `paper/refs.bib` with `doi` or `url`.
+- [ ] **2. Numerical Evidence Binding:** every number in text/tables matches `code/outputs/`.
+- [ ] **3. Causal Scope:** prose verbs comply with `Permitted Inferential Scope` in `artifacts/03_rigor_audit.md`.
+- [ ] **4. Pending Markers & Clichés:** zero `[HUMAN REWRITE]`, `[REESCRITA HUMANA]`, `TBD`, or AI clichés in the audited manuscript.
 
-## Violações Encontradas
-- Nenhuma auditoria executada.
+## Violations Found
+- No audit executed yet.

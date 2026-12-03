@@ -1,13 +1,13 @@
-# 05 — Parecer Crítico Simulado (`RE` — Referee #2)
+# 05 — Simulated Hostile Referee Report (`RE` — Referee #2)
 
 - **Status:** PENDING
-- **Recomendação Simulada:** `TBD` (`Reject` | `Major Revision` | `Minor Revision`)
+- **Simulated Recommendation:** `TBD` (`Reject` | `Major Revision` | `Minor Revision`)
 
-## 1. Resumo Crítico da Contribuição
+## 1. Critical Summary of Contribution
 - TBD
 
-## 2. Objeções Maiores (Identificação, Teoria ou Dados)
+## 2. Major Objections (Identification, Theory, or Data)
 1. TBD
 
-## 3. Objeções Menores (Exposição, Tabelas, Literatura)
+## 3. Minor Objections (Exposition, Tables, Literature)
 1. TBD

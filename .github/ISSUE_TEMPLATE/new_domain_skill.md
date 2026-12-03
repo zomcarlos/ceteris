@@ -17,6 +17,6 @@ List the core identification assumptions, canonical estimators/models, diagnosti
 3.
 
 ## Contract Checklist
-- [ ] Frontmatter uses `phase: domain` and valid `subagent` scope
-- [ ] Includes all 6 required RFC-001 sections (`Objetivo`, `Entradas Obrigatórias`, `Procedimento`, `Regras e Restrições`, `Formato de Saída`, `Critério de Conclusão`)
+- [ ] Frontmatter uses `phase: domain`, lowercase English slug (`<code-slug>`), and valid `subagent` scope
+- [ ] Includes all 6 required contract sections (`Objective`, `Required Inputs`, `Procedure`, `Rules and Constraints`, `Output Format`, `Completion Criteria`)
 - [ ] Zero generic filler prose

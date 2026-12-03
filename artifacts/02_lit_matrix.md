@@ -1,10 +1,10 @@
-# 02 — Matriz de Literatura (`LT`)
+# 02 — Literature Matrix (`LT`)
 
 - **Status:** PENDING
 
-| Chave BibTeX | Ano | Periódico | Método / Dados | Achado Principal | Lacuna / Relação com o Artigo | DOI / URL |
+| BibTeX Key | Year | Venue | Method / Data | Main Finding | Gap / Relation to Paper | DOI / URL |
 | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
 | `TBD` | - | - | - | - | - | - |
 
-## Síntese de Lacunas
+## Gap Synthesis
 - TBD

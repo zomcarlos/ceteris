@@ -9,11 +9,11 @@ from tools.check_ai_cliches import load_dictionary, main, scan_text
 class TestCheckAiCliches(unittest.TestCase):
     def test_detects_pt_and_en_cliches_and_ignores_latex_comments(self) -> None:
         tex = (
-            "\\section{Introducao}\n"
+            "\\section{Introduction}\n"
             "Vale ressaltar que o crédito rural cresceu no período.\n"
-            "% [REESCRITA HUMANA | motivo: remover vale ressaltar que e delve into]\n"
+            "% [HUMAN REWRITE | reason: remove vale ressaltar que and delve into]\n"
             "This paper aims to delve into regional disparities.\n"
-            "Estimamos elasticidade-preço de -0,34 (erro-padrão de 0,08).\n"
+            "We estimate a price elasticity of -0.34 (SE 0.08).\n"
         )
         matches = scan_text(tex, "01_intro.tex")
         self.assertEqual(len(matches), 2)

@@ -17,8 +17,8 @@ gates:
   gate_4_submission: "PENDING"
 ---
 
-## Decisões Arquiteturais do Artigo
+## Architectural Decisions
 - Intentional fixture for Ceteris VETO regression testing.
 
-## Pendências / Histórico de Vetos (`IN`)
+## Pending Items / Veto Log (`IN`)
 - Pending Gate B check.

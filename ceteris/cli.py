@@ -1,4 +1,4 @@
-"""CLI Wrapper unificado do Ceteris (RFC-002)."""
+"""Unified Ceteris CLI wrapper (Python stdlib only)."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ def cmd_init(args: argparse.Namespace) -> int:
     else:
         paper_id = args.paper_id or _prompt_with_default("Paper ID (slug)", existing.paper_id)
         title = args.title or _prompt_with_default("Provisional Title", existing.title)
-        language = args.language or _prompt_with_default("Language (pt-BR | en-US)", existing.language)
+        language = args.language or _prompt_with_default("Language (en-US | pt-BR)", existing.language)
         journal = args.journal or _prompt_with_default("Target Journal", existing.target_journal)
         if args.jel is not None:
             jel_codes = args.jel

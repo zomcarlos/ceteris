@@ -1,18 +1,20 @@
-# 01 — Desenho da Pesquisa e Periódico-Alvo (`OR` + `RV`)
+# 01 — Research Design and Target Journal (`OR` + `RV`)
 
 - **Status:** PENDING
 
-## 1. Pergunta de Pesquisa e Hipóteses
-- Pergunta central: TBD
-- Hipótese principal ($H_1$): TBD
-- Mecanismo econômico proposto: TBD
+## 1. Research Question and Hypotheses
+- Central question: TBD
+- Primary hypothesis ($H_1$): TBD
+- Rival explanation: TBD
+- Economic mechanism: TBD
 
-## 2. Contribuição Marginal e Escopo
-- Literatura onde se insere: TBD
-- Contribuição marginal frente ao estado da arte: TBD
-- Fora de escopo (delimitação explícita): TBD
+## 2. Marginal Contribution and Scope
+- Anchor literature: TBD
+- Marginal contribution over the frontier: TBD
+- Explicit out-of-scope boundaries: TBD
+- Recommended `active_domains`: TBD
 
-## 3. Classificação e Periódico-Alvo (`RV`)
-- Códigos JEL (2 a 4 códigos): TBD
-- Periódico principal e alternativa: TBD
-- Limite de palavras/páginas e estilo bibliográfico: TBD
+## 3. Classification and Target Journal (`RV`)
+- JEL codes (2 to 4 official AEA codes): TBD
+- Primary and fallback journals: TBD
+- Word/page ceilings and citation style: TBD

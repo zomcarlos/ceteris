@@ -1,10 +1,10 @@
 ---
-paper_id: "exemplo-2026-01"
+paper_id: "example-2026-01"
 title: "TBD"
-language: "pt-BR" # ou "en-US"
+language: "en-US" # en-US | pt-BR
 target_journal: "TBD"
 jel_codes: []
-active_domains: [] # valores permitidos: TE, EM, DV, EI (máx. 2)
+active_domains: [] # max 2 installed domain skills (e.g., TE, EM, DV, EI)
 current_phase: 1
 
 gates:
@@ -17,8 +17,8 @@ gates:
   gate_4_submission: "PENDING"      # PENDING | APPROVED
 ---
 
-## Decisões Arquiteturais do Artigo
-- (Registrar decisões metodológicas travadas pelo autor)
+## Architectural Decisions
+- (Record locked methodological and scope decisions made by the author)
 
-## Pendências / Histórico de Vetos (`IN`)
-- Nenhuma pendência registrada.
+## Pending Items / Veto Log (`IN`)
+- No pending items recorded.

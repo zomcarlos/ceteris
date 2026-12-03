@@ -1,4 +1,4 @@
-"""Leitura, validacao e escrita da maquina de estado STATE.md (stdlib pura)."""
+"""Read, validate, and write the STATE.md state machine (Python stdlib only)."""
 
 from __future__ import annotations
 
@@ -26,21 +26,21 @@ ALLOWED_GATE_VALUES: dict[str, set[str]] = {
     "gate_4_submission": {"PENDING", "APPROVED"},
 }
 
-VALID_LANGUAGES = {"pt-BR", "en-US"}
+VALID_LANGUAGES = {"en-US", "pt-BR"}
 
-DEFAULT_BODY = """## Decisões Arquiteturais do Artigo
-- (Registrar decisões metodológicas travadas pelo autor)
+DEFAULT_BODY = """## Architectural Decisions
+- (Record locked methodological and scope decisions made by the author)
 
-## Pendências / Histórico de Vetos (`IN`)
-- Nenhuma pendência registrada.
+## Pending Items / Veto Log (`IN`)
+- No pending items recorded.
 """
 
 
 @dataclass
 class PaperState:
-    paper_id: str = "novo-artigo-2026"
+    paper_id: str = "new-paper-2026"
     title: str = "TBD"
-    language: str = "pt-BR"
+    language: str = "en-US"
     target_journal: str = "TBD"
     jel_codes: list[str] = field(default_factory=list)
     active_domains: list[str] = field(default_factory=list)
@@ -81,11 +81,11 @@ def _parse_inline_list(val: str) -> list[str]:
 
 def load_state(state_path: Path) -> PaperState:
     if not state_path.is_file():
-        raise FileNotFoundError(f"STATE.md não encontrado em {state_path}")
+        raise FileNotFoundError(f"STATE.md not found at {state_path}")
     content = state_path.read_text(encoding="utf-8")
     match = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n?(.*)$", content, flags=re.DOTALL)
     if not match:
-        raise ValueError(f"Frontmatter YAML ausente ou inválido em {state_path}")
+        raise ValueError(f"Missing or invalid YAML frontmatter in {state_path}")
 
     fm_block, body = match.group(1), match.group(2).lstrip("\r\n")
     state = PaperState(body=body if body.strip() else DEFAULT_BODY)
@@ -129,19 +129,19 @@ def load_state(state_path: Path) -> PaperState:
 def validate_state(state: PaperState, valid_domains: set[str] | None = None) -> list[str]:
     errors: list[str] = []
     if state.language not in VALID_LANGUAGES:
-        errors.append(f"Idioma inválido '{state.language}' (permitidos: {sorted(VALID_LANGUAGES)}).")
+        errors.append(f"Invalid language '{state.language}' (allowed: {sorted(VALID_LANGUAGES)}).")
     if len(state.active_domains) > 2:
-        errors.append(f"Máximo de 2 domínios ativos permitido (encontrados: {state.active_domains}).")
+        errors.append(f"At most 2 active domains allowed (found: {state.active_domains}).")
     if valid_domains is not None:
         unknown = [d for d in state.active_domains if d not in valid_domains]
         if unknown:
-            errors.append(f"Domínio(s) desconhecido(s): {unknown} (instalados: {sorted(valid_domains)}).")
+            errors.append(f"Unknown domain(s): {unknown} (installed: {sorted(valid_domains)}).")
     if not (1 <= state.current_phase <= 7):
-        errors.append(f"current_phase fora do intervalo 1..7: {state.current_phase}.")
+        errors.append(f"current_phase out of range 1..7: {state.current_phase}.")
     for gate_name, allowed in ALLOWED_GATE_VALUES.items():
         actual = state.gates.get(gate_name)
         if actual not in allowed:
-            errors.append(f"Gate '{gate_name}' com estado inválido '{actual}' (permitidos: {sorted(allowed)}).")
+            errors.append(f"Gate '{gate_name}' has invalid status '{actual}' (allowed: {sorted(allowed)}).")
     return errors
 
 
@@ -152,7 +152,7 @@ def dump_state(state: PaperState, state_path: Path) -> None:
         "---",
         f'paper_id: "{state.paper_id}"',
         f'title: "{state.title}"',
-        f'language: "{state.language}" # pt-BR | en-US',
+        f'language: "{state.language}" # en-US | pt-BR',
         f'target_journal: "{state.target_journal}"',
         f"jel_codes: {jel_fmt}",
         f"active_domains: {dom_fmt} # max 2 domain skills",
