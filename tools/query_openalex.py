@@ -183,7 +183,7 @@ def parse_crossref_work(msg: dict) -> WorkRecord:
 
 
 def _fetch_json(url: str, mailto: str, timeout: float) -> dict:
-    ua = "ceteris/0.1.0"
+    ua = "ceteris/0.2.0"
     if mailto:
         ua += f" (mailto:{mailto})"
     req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "application/json"})

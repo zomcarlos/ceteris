@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ceteris"
-version = "0.1.0"
+version = "0.2.0"
 description = "Artifact-driven multi-agent framework for rigorous economic research — with deterministic integrity gates."
 readme = "README.md"
 license = { text = "MIT" }
