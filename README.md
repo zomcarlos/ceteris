@@ -7,7 +7,7 @@
 
 > *Artifact-driven multi-agent framework for rigorous economic research — with deterministic integrity gates.*
 
-[Leia em Português (PT-BR)](README.pt-BR.md)
+[Researcher's Handbook (EN-US)](HANDBOOK.md) | [Handbook (PT-BR)](HANDBOOK.pt-BR.md) | [README em Português](README.pt-BR.md)
 
 ## Why Ceteris Exists
 
@@ -23,41 +23,43 @@ Ceteris Integrity Gate (IN) — Scanned 2 .tex file(s)
 ----------------------------------------------------------------
 [VETO] 1. Bibliography (refs.bib + DOI/URL)
        - paper/sections/01_intro.tex:4: orphan citation '\cite{silva2024fake}' missing from paper/refs.bib
-[VETO] 2. Pending Markers ([REESCRITA HUMANA] / TBD)
-       - paper/sections/03_method.tex:5: [REESCRITA_HUMANA] % [REESCRITA HUMANA | motivo: justify parallel trends assumption in the institutional credit rollout]
-[VETO] 3. AI Lexical Clichés (PT-BR / EN-US)
+[VETO] 2. Pending Markers ([HUMAN REWRITE] / TBD)
+       - paper/sections/03_method.tex:5: [HUMAN_REWRITE] % [HUMAN REWRITE | reason: justify parallel trends assumption in the institutional credit rollout]
+[VETO] 3. AI Lexical Clichés (EN-US / PT-BR)
        - paper/sections/01_intro.tex:6: [en-US] "delve into" -> It is worth noting that this study aims to delve into regional credit frictions across manufacturing firms.
        - paper/sections/01_intro.tex:6: [en-US] "it is worth noting" -> It is worth noting that this study aims to delve into regional credit frictions across manufacturing firms.
 ----------------------------------------------------------------
 VERDICT: VETO (4 violation(s) blocking phase transition)
 ```
 
-In full multi-agent mode (`/gate-integridade`), `audit-agent` additionally cross-checks every coefficient, standard error, $R^2$, and sample size $N$ in `paper/sections/*.tex` against `code/outputs/` (*Evidence Binding*) and enforces causal verb boundaries declared in `artifacts/03_rigor_audit.md`.
+In full multi-agent mode (`.agent/workflows/integrity-gate.md`), `audit-agent` additionally cross-checks every coefficient, standard error, $R^2$, and sample size $N$ in `paper/sections/*.tex` against `code/outputs/` (*Evidence Binding*) and enforces causal verb boundaries declared in `artifacts/03_rigor_audit.md`.
 
 ## Architecture: 7 Phases, 4 Isolated Subagents & Human Gates
 
 ```text
-[Phase 1: research-agent (OR, RV)]  ──> artifacts/01_design.md
+[Phase 1: research-agent (or-advisor, rv-journals-jel)]  ──> artifacts/01_design.md
         │
         ▼  HUMAN GATE 1: Approve research question, JEL & active_domains in STATE.md
-[Phase 3: research-agent (LT) + empirical-agent (RG + Domain)]  ──> refs.bib, 02_lit_matrix.md, 03_rigor_audit.md
+[Phase 3: research-agent (lt-literature-review) + empirical-agent (rg-methodological-rigor + Domain)]
         │
         ▼  HUMAN GATE 2: Approve bibliography & inferential scope
-[Phases 4–5: empirical-agent (DD, MT, CD, VZ + Domain)]  ──> 04_data_lineage.md, code/outputs/, paper/tables/
+[Phases 4–5: empirical-agent (dd-data-lineage, mt-math-formalization, cd-econometric-code, vz-tables-figures + Domain)]
         │
-        ▼  AUTO GATE A (IN) + HUMAN GATE 3: Verify reproducibility & empirical outputs
-[Phase 6: writing-agent (EC -> DN + Domain)]  ──> paper/sections/*.tex + [REESCRITA HUMANA] tags
+        ▼  AUTO GATE A (in-integrity-veto) + HUMAN GATE 3: Verify reproducibility & empirical outputs
+[Phase 6: writing-agent (ec-scientific-writing -> dn-dense-anti-ai-prose + Domain)]
         │
-        ▼  HUMAN EDIT + AUTO GATE B (IN): Author rewrites core economic intuition; IN checks bib/numbers/causality
-[Phase 7: audit-agent (RE) -> writing-agent (SB)]  ──> 05_referee_report.md, paper/submission/
+        ▼  HUMAN EDIT + AUTO GATE B (in-integrity-veto): Author rewrites core arguments; IN audits bib/numbers/causality
+[Phase 7: audit-agent (re-referee-2) -> writing-agent (sb-submission)]
         │
         ▼  HUMAN GATE FINAL: Submission approval
 ```
 
+For phase-by-phase instructions and exact Antigravity CLI (`agy`) prompts, read [HANDBOOK.md](HANDBOOK.md).
+
 ## Quickstart
 
 ### Option A — Start a New Paper (Recommended)
-Click **"Use this template"** on GitHub to create a clean repository for your paper, then run:
+Click **"Use this template"** on GitHub (or run `gh repo create my-paper --template zomcarlos/ceteris --clone`), then run:
 
 ```bash
 pip install -e .
@@ -79,16 +81,16 @@ ceteris check --root /path/to/your-paper
 | :--- | :--- |
 | `ceteris init` | Interactively initialize `STATE.md` (title, language, journal, JEL, max 2 active domains) and verify directory tree. |
 | `ceteris status` | Display current phase, active domains, and gate statuses (`PENDING`, `APPROVED`, `PASS`, `VETO`). |
-| `ceteris check` | Run deterministic local checks (`refs.bib` + DOI/URL, `[REESCRITA HUMANA]`/`TBD` tags, PT/EN AI clichés). |
+| `ceteris check` | Run deterministic local checks (`refs.bib` + DOI/URL, `[HUMAN REWRITE]`/`TBD` tags, EN-US/PT-BR AI clichés). |
 | `ceteris search "<query>"` | Query OpenAlex/Crossref for free (`--doi` supported) and optionally `--append <index>` to `paper/refs.bib`. |
 | `ceteris skills list` | List installed Core Process Skills and Domain Skills (highlighting active domains from `STATE.md`). |
 | `ceteris doctor` | Verify local environment (Python >= 3.10, Git, `pdflatex`/`latexmk`, OpenAlex reachability, skill YAML schemas). |
 
 ## Modular Skills: Core vs. Domain
 
-- **Core Process & Veto Skills (13):** `OR` (Advisor), `RV` (Journals & JEL), `LT` (Literature), `RG` (Methodological Rigor), `DD` (Data Lineage), `MT` (Mathematical Formalization), `CD` (Econometric Code), `VZ` (Tables & Figures), `EC` (Scientific Writing), `DN` (Dense Anti-AI Prose), `RE` (Referee #2), `SB` (Submission), `IN` (Integrity Veto).
-- **Domain Skills Included in v0.1 (4):** `TE` (Economic Theory), `EM` (Econometrics), `DV` (Development & Applied Micro), `EI` (Industrial Organization & Regulation).
-- **Open Community Roadmap:** `MA` (Macroeconomics), `FN` (Finance), `EP` (Public Economics), `CI` (International Trade), `EA` (Environmental Economics).
+- **Core Process & Veto Skills (13):** `or-advisor`, `rv-journals-jel`, `lt-literature-review`, `rg-methodological-rigor`, `dd-data-lineage`, `mt-math-formalization`, `cd-econometric-code`, `vz-tables-figures`, `ec-scientific-writing`, `dn-dense-anti-ai-prose`, `re-referee-2`, `sb-submission`, `in-integrity-veto`.
+- **Domain Skills Included in v0.1 (4):** `te-economic-theory` (`TE`), `em-econometrics` (`EM`), `dv-development-economics` (`DV`), `ei-industrial-organization` (`EI`).
+- **Open Community Roadmap:** `ma-macroeconomics` (`MA`), `fn-finance` (`FN`), `ep-public-economics` (`EP`), `ci-international-trade` (`CI`), `ea-environmental-economics` (`EA`).
 
 ## Contributing New Domain Skills
 
