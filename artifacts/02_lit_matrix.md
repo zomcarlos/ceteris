@@ -1,4 +1,4 @@
-# 02 — Literature Matrix (`LT`)
+# 02 — Literature Matrix (`ceteris-literature`)
 
 - **Status:** PENDING
 

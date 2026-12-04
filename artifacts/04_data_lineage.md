@@ -1,4 +1,4 @@
-# 04 — Data Provenance and Lineage (`DD`)
+# 04 — Data Provenance and Lineage (`ceteris-analysis`)
 
 - **Status:** PENDING
 

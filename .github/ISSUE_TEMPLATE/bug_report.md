@@ -1,6 +1,6 @@
 ---
 name: Bug Report
-about: Report a bug in the Ceteris CLI, deterministic tools, or skill rules
+about: Report a bug in Ceteris skills, deterministic tools, or governance rules
 title: "[BUG] "
 labels: ["bug"]
 ---
@@ -9,7 +9,7 @@ labels: ["bug"]
 Concise description of the failure.
 
 ## Steps to Reproduce
-1. Command executed (e.g., `ceteris check` or `python3 tools/check_bib.py`)
+1. Skill or script executed (e.g., `ceteris-check` or `python3 tools/check_integrity.py`)
 2. Minimal `.tex` / `.bib` / `STATE.md` input
 
 ## Expected vs. Actual Behavior
@@ -19,4 +19,5 @@ Concise description of the failure.
 ## Environment
 - OS:
 - Python version (`python3 --version`):
-- `ceteris doctor --skip-network` output:
+- AI tool used (Antigravity, Claude Code, Codex, Cursor, etc.):
+- `python3 tools/check_env.py --skip-network` output:

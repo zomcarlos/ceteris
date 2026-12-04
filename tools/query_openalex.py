@@ -7,12 +7,19 @@ import argparse
 from dataclasses import dataclass
 import json
 import os
+from pathlib import Path
 import re
 import sys
 import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from tools.check_bib import parse_bib
 
 STOPWORDS = {"the", "a", "an", "of", "in", "on", "for", "and", "to", "with", "o", "a", "os", "as", "de", "do", "da", "em"}
 
@@ -183,7 +190,7 @@ def parse_crossref_work(msg: dict) -> WorkRecord:
 
 
 def _fetch_json(url: str, mailto: str, timeout: float) -> dict:
-    ua = "ceteris/0.2.0"
+    ua = "ceteris/0.3.0"
     if mailto:
         ua += f" (mailto:{mailto})"
     req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "application/json"})
@@ -246,12 +253,49 @@ def format_results_markdown(works: list[WorkRecord]) -> str:
     return "\n\n".join(blocks) + "\n"
 
 
+def append_bibtex_entry(bib_path: Path, work: WorkRecord) -> tuple[bool, str]:
+    existing_text = bib_path.read_text(encoding="utf-8") if bib_path.is_file() else ""
+    entries = parse_bib(existing_text)
+    if work.doi:
+        for entry in entries.values():
+            if entry.fields.get("doi", "").lower() == work.doi.lower():
+                return False, entry.key
+
+    entry_str = to_bibtex(work)
+    key_match = re.match(r"^@[A-Za-z]+\{([^,]+),", entry_str)
+    cite_key = key_match.group(1) if key_match else "entry"
+    base_key = cite_key
+    suffix = ord("a")
+    while cite_key in entries:
+        cite_key = f"{base_key}{chr(suffix)}"
+        suffix += 1
+        entry_str = to_bibtex(work, key=cite_key)
+
+    bib_path.parent.mkdir(parents=True, exist_ok=True)
+    prefix = "" if not existing_text or existing_text.endswith("\n\n") else ("\n" if existing_text.endswith("\n") else "\n\n")
+    bib_path.write_text(existing_text + prefix + entry_str + "\n", encoding="utf-8")
+    return True, cite_key
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Free OpenAlex/Crossref query with BibTeX output.")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--query", "-q", help="Bibliographic search query.")
     group.add_argument("--doi", "-d", help="Exact DOI for metadata validation and BibTeX export.")
     parser.add_argument("--limit", "-n", type=int, default=5, help="Max results (default: 5).")
+    parser.add_argument(
+        "--append",
+        type=int,
+        default=None,
+        metavar="INDEX",
+        help="Append 1-based result index to target .bib file with DOI deduplication.",
+    )
+    parser.add_argument(
+        "--bib",
+        type=Path,
+        default=Path("paper/refs.bib"),
+        help="Target .bib path when using --append (default: paper/refs.bib).",
+    )
     parser.add_argument(
         "--mailto",
         default=os.environ.get("OPENALEX_MAILTO", ""),
@@ -271,7 +315,20 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     sys.stdout.write(format_results_markdown(works))
-    return 0 if works else 1
+    if not works:
+        return 1
+
+    if args.append is not None:
+        idx = args.append
+        if not (1 <= idx <= len(works)):
+            sys.stderr.write(f"Error: --append index {idx} out of range (1..{len(works)}).\n")
+            return 1
+        added, key = append_bibtex_entry(args.bib, works[idx - 1])
+        if added:
+            sys.stdout.write(f"\nAppended '@...{{{key}, ...}}' to {args.bib}\n")
+        else:
+            sys.stdout.write(f"\nSkipped: DOI already present in {args.bib} under key '{key}'.\n")
+    return 0
 
 
 if __name__ == "__main__":

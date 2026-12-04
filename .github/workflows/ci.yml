@@ -23,29 +23,21 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install Ceteris CLI (editable, zero external runtime deps)
+      - name: Validate Agent Skills contract, STATE.md schema, and environment (zero-install)
         run: |
-          python -m pip install --upgrade pip
-          pip install -e .
-
-      - name: Validate 17+ Skills YAML frontmatter and RFC-001 contract
-        run: |
-          ceteris skills validate
-          ceteris skills list
-          ceteris doctor --skip-network
+          python3 tools/check_env.py --validate-skills-only
+          python3 tools/check_env.py --skip-network
 
       - name: Run unit test suite
-        run: python -m unittest discover -s tools/tests -v
+        run: python3 -m unittest discover -s tools/tests -v
 
       - name: Verify clean template baseline passes Integrity Gate
-        run: |
-          ceteris status
-          ceteris check
+        run: python3 tools/check_integrity.py
 
       - name: Veto regression test (examples/veto-demo must exit 1 with VETO)
         run: |
           set +e
-          OUTPUT=$(ceteris check --root examples/veto-demo 2>&1)
+          OUTPUT=$(python3 tools/check_integrity.py --root examples/veto-demo 2>&1)
           EXIT_CODE=$?
           set -e
           echo "$OUTPUT"

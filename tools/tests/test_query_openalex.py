@@ -1,11 +1,16 @@
+import io
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 import urllib.error
 
 from tools.query_openalex import (
+    WorkRecord,
     build_cite_key,
     format_results_markdown,
     lookup_doi,
+    main,
     normalize_doi,
     parse_crossref_work,
     parse_openalex_work,
@@ -75,6 +80,30 @@ class TestQueryOpenAlex(unittest.TestCase):
             res = search_works("berry 1994", limit=1)
             self.assertEqual(len(res), 1)
             self.assertEqual(res[0].doi, "10.2307/2555829")
+
+    def test_append_bibtex_deduplicates_doi(self) -> None:
+        fake_work = WorkRecord(
+            title="Estimating Production Functions",
+            authors=["Olley, Steven", "Pakes, Ariel"],
+            year="1996",
+            venue="Econometrica",
+            volume="64",
+            issue="6",
+            pages="1263--1297",
+            doi="10.2307/2171831",
+            url="https://doi.org/10.2307/2171831",
+            citations=8500,
+            source_id="10.2307/2171831",
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            bib_path = Path(tmp) / "refs.bib"
+            with patch("tools.query_openalex.search_works", return_value=[fake_work]):
+                with patch("sys.stdout", io.StringIO()):
+                    self.assertEqual(main(["--query", "olley pakes", "--append", "1", "--bib", str(bib_path)]), 0)
+                    self.assertEqual(main(["--query", "olley pakes", "--append", "1", "--bib", str(bib_path)]), 0)
+            bib_content = bib_path.read_text(encoding="utf-8")
+            self.assertEqual(bib_content.count("@article{"), 1)
+            self.assertIn("10.2307/2171831", bib_content)
 
 
 if __name__ == "__main__":

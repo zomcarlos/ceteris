@@ -1,4 +1,4 @@
-# 03 — Methodological Rigor Audit (`RG`)
+# 03 — Methodological Rigor Audit (`ceteris-literature`)
 
 - **Status:** PENDING
 - **Permitted Inferential Scope:** `TBD` (`CAUSAL` | `CONDITIONAL_ASSOCIATION` | `DESCRIPTIVE_PREDICTIVE` | `THEORETICAL_DEDUCTIVE`)

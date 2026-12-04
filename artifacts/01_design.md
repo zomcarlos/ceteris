@@ -1,4 +1,4 @@
-# 01 — Research Design and Target Journal (`OR` + `RV`)
+# 01 — Research Design and Target Journal (`ceteris-design`)
 
 - **Status:** PENDING
 

@@ -1,4 +1,4 @@
-# 05 — Simulated Hostile Referee Report (`RE` — Referee #2)
+# 05 — Simulated Hostile Referee Report (`ceteris-review` — Referee #2)
 
 - **Status:** PENDING
 - **Simulated Recommendation:** `TBD` (`Reject` | `Major Revision` | `Minor Revision`)

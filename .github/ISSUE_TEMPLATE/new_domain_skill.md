@@ -7,16 +7,16 @@ labels: ["domain-skill", "enhancement"]
 
 ## Subfield & Prefix
 - **2-Letter Code:** (e.g., `MA`, `FN`, `EP`, `CI`, `EA`)
-- **Directory Slug:** `.agent/skills/<code-slug>/SKILL.md`
+- **Directory Path:** `.agents/skills/domain-<slug>/SKILL.md`
 - **Relevant JEL Categories:** (e.g., `E3`, `E5` for Macroeconomics)
 
 ## Methodological Checklist Scope
-List the core identification assumptions, canonical estimators/models, diagnostic tests, and common pitfalls this Domain Skill will enforce across Phases 3–7:
+List the core identification assumptions, canonical estimators/models, diagnostic tests, and common pitfalls this Domain Skill will enforce across Stages 2–5:
 1.
 2.
 3.
 
 ## Contract Checklist
-- [ ] Frontmatter uses `phase: domain`, lowercase English slug (`<code-slug>`), and valid `subagent` scope
+- [ ] Frontmatter uses `kind: domain`, unique 2-letter uppercase `code`, and `name` matching directory slug (`domain-<slug>`)
 - [ ] Includes all 6 required contract sections (`Objective`, `Required Inputs`, `Procedure`, `Rules and Constraints`, `Output Format`, `Completion Criteria`)
 - [ ] Zero generic filler prose

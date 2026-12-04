@@ -1,155 +1,150 @@
-# Ceteris Researcher's Handbook (EN-US)
+# Ceteris Researcher Handbook (EN-US)
 
-[Leia este Handbook em Português (PT-BR)](HANDBOOK.pt-BR.md)
+[Versão em Português (PT-BR)](HANDBOOK.pt-BR.md) | [Repository README](README.md)
 
-This handbook explains the exact function of every phase in **Ceteris** and provides a concrete, step-by-step operational manual for taking an academic Economics paper from an initial research idea to a journal-ready submission using the **Ceteris CLI** and **Antigravity CLI (`agy`)**.
-
----
-
-## 1. How Ceteris Works: Two Complementary Layers
-
-Ceteris separates deterministic verification from LLM reasoning across two layers:
-
-1. **Local CLI (`ceteris` in your regular shell):** runs zero-cost deterministic checks (`ceteris init`, `ceteris status`, `ceteris check`, `ceteris search`, `ceteris skills list`, `ceteris doctor`) without spending model tokens.
-2. **Antigravity CLI (`agy` opened inside your paper directory):** discovers `AGENTS.md`, `.agent/rules/core.md`, and the 17 skills in `.agent/skills/*/SKILL.md`, spawning four context-isolated subagents (`research-agent`, `empirical-agent`, `writing-agent`, `audit-agent`) governed by `STATE.md`.
-
-### Core Invariants (Non-Negotiable)
-- **State-First:** every subagent reads `STATE.md` first and refuses execution if the prerequisite gate is not `APPROVED` (human gate) or `PASS` (automated `IN` gate). Agents cannot approve human gates.
-- **No Fabrication:** no invented BibTeX keys, DOIs, URLs, regression numbers, sample sizes, or unverified proofs.
-- **Minimal Handoffs:** phase contracts live in `artifacts/01..06*.md` (~1,500-token ceiling) instead of noisy cross-agent chat threads.
-- **Veto Authority:** any `VETO` from `in-integrity-veto` blocks phase progression until all line-level violations in `artifacts/06_integrity_audit.md` are resolved.
+This handbook explains how to take an Economics research paper from raw idea to journal-ready submission using **Ceteris** inside **any AI coding/research agent** (Antigravity `agy`, Claude Code, OpenAI Codex, Gemini CLI, Cursor, Windsurf, GitHub Copilot, or any chat agent with file access).
 
 ---
 
-## 2. Role of Every Phase and Gate
+## 1. Mental Model: Zero Install, Skill-First, Any AI
 
-| Phase / Gate | Subagent | Skills Loaded | Workflow Playbook | Artifact / Output | Core Function |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Init** | User / CLI | — | `init-paper.md` | `STATE.md`, folder tree | Configure metadata (`paper_id`, `title`, `language`, `active_domains`) and reset all gates to `PENDING`. |
-| **Phase 1 — Conception** | `research-agent` | `or-advisor`, `rv-journals-jel` | `phase-1-conception.md` | `artifacts/01_design.md` | Turn a broad topic into a falsifiable question, explicit economic mechanism, marginal contribution, out-of-scope bounds, official AEA JEL codes, and target journal limits. |
-| **Human Gate 1** | Researcher | — | Manual edit | `STATE.md` | Approve research design and lock up to 2 domain skills (`gate_1_design: "APPROVED"`). |
-| **Phase 2 — Domain Injection** | All 4 subagents | Up to 2 from `active_domains`: `te-economic-theory`, `em-econometrics`, `dv-development-economics`, `ei-industrial-organization` | Injected automatically (Phases 3–7) | Active methodological constraints | Not a standalone sequential stage: active domain skills inject subfield-specific identification, formal modeling, estimation, and inference checklists into Phases 3–7. |
-| **Phase 3 — Literature & Rigor** | `research-agent` → `empirical-agent` | `lt-literature-review`, `rg-methodological-rigor` + active domains | `phase-3-literature.md` | `paper/refs.bib`, `artifacts/02_lit_matrix.md`, `artifacts/03_rigor_audit.md` | Retrieve real DOI/URL-verified references via OpenAlex/Crossref/Zotero, synthesize literature gaps, audit endogeneity ex-ante, and lock the binding `Permitted Inferential Scope` (`CAUSAL`, `CONDITIONAL_ASSOCIATION`, `DESCRIPTIVE_PREDICTIVE`, or `THEORETICAL_DEDUCTIVE`). |
-| **Human Gate 2** | Researcher | — | Manual edit | `STATE.md` | Approve bibliography and inferential scope (`gate_2_lit_rigor: "APPROVED"`). |
-| **Phase 4 — Data, Theory & Code** | `empirical-agent` | `dd-data-lineage`, `mt-math-formalization`, `cd-econometric-code` + active domains | `phase-4-analysis.md` | `artifacts/04_data_lineage.md`, formal math in `paper/sections/03_method.tex`, `code/scripts/`, `code/outputs/` | Document raw-to-analytical data lineage, verify FOC/SOC derivations and unified notation, and run deterministic econometric scripts exporting machine-readable estimates to `code/outputs/`. |
-| **Phase 5 — Visualization & Tables** | `empirical-agent` | `vz-tables-figures` + active domains | `phase-5-visualization.md` | `paper/tables/*.tex`, `paper/figures/*` | Programmatically convert `code/outputs/` into `booktabs` LaTeX tables and colorblind-safe vector figures with confidence intervals. |
-| **Auto Gate A** | `audit-agent` (read-only) | `in-integrity-veto` + active domains | `integrity-gate.md` | `artifacts/06_integrity_audit.md`, `STATE.md` | Verify `code/outputs/` reproducibility and literal numerical match with `paper/tables/` (`gate_a_empirical_in: "PASS"` or `"VETO"`). |
-| **Human Gate 3** | Researcher | — | Manual edit | `STATE.md` | Inspect empirical/theoretical results and approve entry to drafting (`gate_3_results: "APPROVED"`). |
-| **Phase 6 — Writing & Anti-AI Voice** | `writing-agent` | `ec-scientific-writing` → `dn-dense-anti-ai-prose` + active domains | `phase-6-writing.md` | `paper/sections/*.tex` | Draft **one section per invocation** strictly grounded in `artifacts/`, `code/outputs/`, and `paper/refs.bib`; strip LLM clichés via `check_ai_cliches.py`; mark core arguments with `% [HUMAN REWRITE | reason: ...]`. |
-| **Human Voice Edit** | Researcher | — | Manual edit | `paper/sections/*.tex`, `STATE.md` | Rewrite every `% [HUMAN REWRITE]` passage in your own academic voice, remove the comment tags, and set `gate_human_voice: "COMPLETED"`. |
-| **Auto Gate B** | `audit-agent` (read-only) | `in-integrity-veto` + active domains | `integrity-gate.md` + `ceteris check` | `artifacts/06_integrity_audit.md`, `STATE.md` | Run all 4 binding checks (BibTeX + DOI/URL, Evidence Binding vs. `code/outputs/`, Causal Scope vs. `03_rigor_audit.md`, zero `[HUMAN REWRITE]`/`TBD`/clichés) to emit `gate_b_manuscript_in: "PASS"` or `"VETO"`. |
-| **Phase 7 — Hostile Review & Submission** | `audit-agent` → `writing-agent` | `re-referee-2` → `sb-submission` | `phase-7-review.md` | `artifacts/05_referee_report.md`, `paper/submission/*`, `paper/main.tex` | Generate an uncompromising top-journal Referee #2 report (`M1..Mk`, `m1..mj`), revise the manuscript (re-running Gate B if substantive changes occur), and build `cover_letter.md` + `response_to_referees.md`. |
-| **Human Gate Final** | Researcher | — | Manual edit | `STATE.md` | Final submission sign-off (`gate_4_submission: "APPROVED"`). |
+Ceteris has **no CLI to install** and **no paid APIs**. Everything lives in the repository:
+- **`AGENTS.md`** (mirrored via `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`): mandatory anti-hallucination and methodological invariants.
+- **`.agents/skills/`** (symlinked at `.claude/skills`): 9 user-invocable `ceteris-*` skills + 4 injectable `domain-*` skills (`TE`, `EM`, `DV`, `EI`), following the [Agent Skills open standard](https://agentskills.io).
+- **`STATE.md`**: lightweight state machine tracking your current stage (`1`–`5`), active domain modules, approvals, integrity checks, and `## Current Focus`.
+- **`tools/`**: standalone Python 3.10+ standard-library scripts invoked automatically by the skills for deterministic checks (`check_env.py`, `query_openalex.py`, `check_integrity.py`, `check_bib.py`, `check_ai_cliches.py`).
+
+### How Skills Interact With You (Interactive-First Intake)
+You **never** need to pass flags or fill out long upfront forms:
+- Invoke any skill bare (e.g., `/ceteris-start`, `/ceteris-design`, `/ceteris-recap`) or attach free-form notes inline.
+- The AI reads `STATE.md` and existing artifacts first, automatically infers mechanical fields (`paper_id`, JEL codes, recommended domains), and asks **at most 1–3 brief questions** for genuinely missing decisions.
+- At the end of each stage, the AI summarizes the deliverable and asks in chat whether to approve and advance — updating `STATE.md` only after your explicit confirmation.
+- Anytime a chat gets long, after `/compact`, or when switching to a different AI tool, invoke **`ceteris-recap`** for an immediate one-screen briefing.
 
 ---
 
-## 3. Step-by-Step Guide: Creating a Paper from Scratch
+## 2. How to Invoke Skills Across AI Tools
 
-Never write your paper inside the `ceteris` template clone itself. Create a dedicated repository per paper.
+| AI Tool | Invocation Syntax |
+| :--- | :--- |
+| **Antigravity (`agy`)** | `/ceteris-start`, `/ceteris-design`, `/ceteris-recap`, ... |
+| **Claude Code** | `/ceteris-start`, `/ceteris-design`, `/ceteris-recap`, ... |
+| **OpenAI Codex CLI** | `$ceteris-start` / `/ceteris-start` or ask *"Run `ceteris-start`"* |
+| **Gemini CLI** | `/ceteris-start` or ask *"Run `ceteris-start`"* |
+| **Cursor / Windsurf / Copilot / Other** | Write in chat: *"Run `ceteris-design` following `AGENTS.md`"* |
 
-### Step 0 — Create the Paper Repository and Validate Environment (Terminal)
-```bash
-gh repo create my-econ-paper --template zomcarlos/ceteris --private --clone
-cd my-econ-paper
-pip install -e .
-ceteris init
-ceteris doctor
-```
-During `ceteris init`, set your `paper_id`, provisional `title`, `language` (`en-US` or `pt-BR`), `target_journal`, `jel_codes`, and up to 2 `active_domains` (for example, `EM` for Econometrics or `DV, EM` for applied microeconometrics).
+---
 
-Launch Antigravity inside this new folder:
-```bash
-agy
-```
+## 3. End-to-End 5-Stage Paper Workflow
 
-### Step 1 — Run Phase 1 in `agy` and Approve Gate 1
-Type directly into the `agy` chat prompt (referencing the workflow with `@`):
 ```text
-Follow @.agent/workflows/phase-1-conception.md for the topic: dynamic transmission of monetary policy shocks to corporate credit using Local Projections.
-```
-Review `artifacts/01_design.md`. When satisfied, open `STATE.md` and manually change:
-```yaml
-active_domains: ["EM"]
-gates:
-  gate_1_design: "APPROVED"
-```
-
-### Step 2 — Run Phase 3 (Literature + Methodological Rigor) and Approve Gate 2
-In `agy`:
-```text
-Follow @.agent/workflows/phase-3-literature.md
-```
-You can also fetch and append validated BibTeX entries directly from your shell at any time:
-```bash
-ceteris search "Estimation and Inference of Impulse Responses by Local Projections" --limit 3 --append 1
-ceteris search --doi "10.3982/ECTA17813" --append 1
-```
-Review `artifacts/02_lit_matrix.md`, `paper/refs.bib`, and especially `Permitted Inferential Scope` in `artifacts/03_rigor_audit.md`. Then manually set in `STATE.md`:
-```yaml
-  gate_2_lit_rigor: "APPROVED"
+ceteris-start
+   │
+   ▼
+Stage 1: ceteris-design      ──► artifacts/01_design.md               ──► Chat approval
+   │
+   ▼
+Stage 2: ceteris-literature  ──► paper/refs.bib, 02_lit_matrix.md,    ──► Chat approval
+   │                             artifacts/03_rigor_audit.md (locked scope)
+   ▼
+Stage 3: ceteris-analysis    ──► 04_data_lineage.md, code/,           ──► ceteris-check (Empirical)
+   │                             paper/tables/, paper/figures/            + Chat approval
+   ▼
+Stage 4: ceteris-write       ──► paper/sections/01..05*.tex           ──► Resolve [HUMAN REWRITE]
+   │                             (cliché-free + voice markers)            + ceteris-check (Manuscript)
+   ▼
+Stage 5: ceteris-review      ──► 05_referee_report.md,                ──► Final ceteris-check (if edited)
+                                 paper/submission/*                       + Chat approval
 ```
 
-### Step 3 — Place Data, Run Phases 4–5, and Pass Gate A + Gate 3
-1. Place raw datasets inside `data/raw/` (gitignored) and document public URLs/download steps in `data/README.md`.
-2. In `agy`, run analysis and visualization sequentially:
-   ```text
-   Follow @.agent/workflows/phase-4-analysis.md
-   ```
-   ```text
-   Follow @.agent/workflows/phase-5-visualization.md
-   ```
-3. Run Auto Gate A in `agy`:
-   ```text
-   Follow @.agent/workflows/integrity-gate.md
-   ```
-4. Once `gate_a_empirical_in` is `"PASS"`, inspect `paper/tables/` and `paper/figures/` and manually set in `STATE.md`:
-   ```yaml
-     gate_3_results: "APPROVED"
-   ```
-
-### Step 4 — Draft Section by Section (Phase 6), Rewrite in Your Voice, and Pass Gate B
-In `agy`, invoke Phase 6 **one section at a time**:
-```text
-Follow @.agent/workflows/phase-6-writing.md for paper/sections/01_intro.tex
-```
-Repeat for `02_lit.tex`, `03_method.tex`, `04_results.tex`, and `05_conclusion.tex`.
-
-After each section, `dn-dense-anti-ai-prose` outputs a short numbered checklist of `% [HUMAN REWRITE | reason: ...]` locations:
-1. Edit those passages directly in LaTeX with your own economic intuition and remove the `% [HUMAN REWRITE ...]` comments.
-2. When all sections are revised, set `gate_human_voice: "COMPLETED"` in `STATE.md`.
-3. Run the deterministic CLI check in your shell:
-   ```bash
-   ceteris check
-   ```
-4. Once `ceteris check` prints `VERDICT: PASS`, run Auto Gate B in `agy` to verify numerical Evidence Binding and causal scope:
-   ```text
-   Follow @.agent/workflows/integrity-gate.md
-   ```
-   If `IN` returns `VETO`, inspect `artifacts/06_integrity_audit.md`, fix every listed `file:line`, and re-run until `gate_b_manuscript_in: "PASS"`.
-
-### Step 5 — Hostile Referee Review, Submission Package, and PDF Build (Phase 7)
-1. In `agy`, run Phase 7:
-   ```text
-   Follow @.agent/workflows/phase-7-review.md
-   ```
-   First `re-referee-2` writes `artifacts/05_referee_report.md`. Address major objections in code/manuscript (re-running `integrity-gate.md` if prose or numbers changed), then let `sb-submission` generate `paper/submission/cover_letter.md` and `paper/submission/response_to_referees.md`.
-2. Compile the final PDF locally:
-   ```bash
-   cd paper && pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
-   ```
-3. Set `gate_4_submission: "APPROVED"` in `STATE.md` and push to GitHub.
+*(Invoke `ceteris-recap` anytime to recover context, or `ceteris-search` anytime to add verified references to `paper/refs.bib`.)*
 
 ---
 
-## 4. Direct Skill Invocation & Quick Reference
+## 4. Detailed Stage & Skill Guide
 
-Every skill in `.agent/skills/` is also directly callable as a native slash command inside `agy` (for example, `/or-advisor`, `/rg-methodological-rigor`, `/dn-dense-anti-ai-prose`, `/in-integrity-veto`).
+### Setup: `ceteris-start`
+- **When to run:** Once at the start of a new paper (or to reset the template).
+- **What it does:** Runs `python3 tools/check_env.py` to check Python, Git, optional LaTeX, and skills; asks 2–3 quick questions (working idea, language `en-US`/`pt-BR`, optional journal/subfield); generates `paper_id`, creates any missing folders, and writes `STATE.md`.
+- **Next step:** `ceteris-design`.
 
-| Task | Where | Command / Prompt |
-| :--- | :--- | :--- |
-| Check project status & gates | Terminal | `ceteris status` |
-| List active/inactive skills | Terminal | `ceteris skills list` |
-| Search & append verified BibTeX | Terminal | `ceteris search "<query>" --append 1` |
-| Run local deterministic gate | Terminal | `ceteris check` |
-| Advance a pipeline phase | `agy` chat | `Follow @.agent/workflows/<workflow>.md` |
-| Approve a human gate | Editor | Edit `STATE.md` (`"PENDING"` → `"APPROVED"` / `"COMPLETED"`) |
+### Anytime Utility: `ceteris-recap`
+- **When to run:** After a break, after `/compact`, mid-stage when lost, or when opening the repo in another AI tool.
+- **What it does:** Strictly read-only. Reads `STATE.md`, scans `artifacts/`, `code/outputs/`, `paper/`, and `git status`, then prints a 1-screen briefing: progress (`[X/5]`), completed artifacts, active vetoes or `[HUMAN REWRITE]` markers, and the exact next skill to run.
+
+### Anytime Utility: `ceteris-search`
+- **When to run:** Whenever you need verified literature or want to add a known DOI to `paper/refs.bib`.
+- **What it does:** Runs `python3 tools/query_openalex.py` (OpenAlex with Crossref fallback) and appends deduplicated BibTeX entries (`--append INDEX --bib paper/refs.bib`) with verifiable `doi`/`url`.
+
+### Anytime Utility: `ceteris-check` (Integrity Gate)
+- **When to run:** Required at two checkpoints — after Stage 3 (**Empirical Check**) and after Stage 4 / human rewrite (**Manuscript Check**), plus after any substantive Stage 5 revision.
+- **What it does:** Strictly **read-only** over `paper/` and `code/`. Runs `python3 tools/check_integrity.py` plus semantic verification of:
+  1. **Bibliography:** zero orphan `\cite*` keys, every cited entry has `doi` or `url`.
+  2. **Numerical Evidence Binding:** every reported number in `.tex` and `paper/tables/` matches `code/outputs/` verbatim.
+  3. **Inferential Scope:** verb strength matches `Permitted Inferential Scope` locked in `artifacts/03_rigor_audit.md`.
+  4. **Pending Markers & Clichés:** zero `[HUMAN REWRITE]`, `[REESCRITA HUMANA]`, `TBD`, or flagged EN-US/PT-BR AI clichés.
+- **Outcome:** Writes `artifacts/06_integrity_audit.md` and sets `integrity.empirical_check` or `integrity.manuscript_check` in `STATE.md` to `"PASS"` or `"VETO"`. Any single violation triggers `VETO` with exact `file:line` pointers.
+
+---
+
+### Stage 1: `ceteris-design`
+- **Purpose:** Lock a falsifiable research question, economic mechanism, rival explanation, 3-line marginal contribution, explicit out-of-scope bounds, 2–4 official AEA JEL codes, primary + fallback target journals, and up to 2 `active_domains` (`TE`, `EM`, `DV`, `EI`).
+- **Output:** `artifacts/01_design.md` + metadata in `STATE.md`.
+- **Exit condition:** Confirm approval in chat -> `stage_1_design: "APPROVED"`.
+
+### Stage 2: `ceteris-literature`
+- **Purpose:** Curate a verified bibliography and audit your methodology *before* writing code.
+- **Active domains loaded:** Up to 2 domain modules from `active_domains` (`TE`, `EM`, `DV`, `EI`).
+- **Outputs:**
+  - `paper/refs.bib` (100% verified via OpenAlex/Crossref or local Zotero).
+  - `artifacts/02_lit_matrix.md` (comparative matrix by strand + Gap Synthesis).
+  - `artifacts/03_rigor_audit.md` (baseline equation/model, validity threats, SE clustering, robustness plan, and binding **`Permitted Inferential Scope`**: `CAUSAL`, `CONDITIONAL_ASSOCIATION`, `DESCRIPTIVE_PREDICTIVE`, or `THEORETICAL_DEDUCTIVE`).
+- **Exit condition:** Confirm approval in chat -> `stage_2_literature: "APPROVED"`.
+
+### Stage 3: `ceteris-analysis`
+- **Purpose:** Execute data documentation, formal mathematical derivations (when applicable), reproducible econometric scripts, and publication tables/figures iteratively inside one flexible stage.
+- **Outputs:**
+  - `artifacts/04_data_lineage.md` (sources, filters, deflators, variable dictionary).
+  - Verified formal math blocks in `paper/sections/03_method.tex` (when applicable).
+  - Numbered reproducible scripts in `code/scripts/` exporting auditable `.csv`/`.json`/`.log` outputs to `code/outputs/`.
+  - Programmatically generated `booktabs` tables in `paper/tables/` and vector figures in `paper/figures/`.
+- **Exit condition:** Run `ceteris-check` (`integrity.empirical_check: "PASS"`) and confirm approval in chat -> `stage_3_analysis: "APPROVED"`.
+
+### Stage 4: `ceteris-write`
+- **Purpose:** Draft the manuscript in `paper/sections/01_intro.tex` through `05_conclusion.tex` (plus `paper/main.tex` abstract) one section per turn, in `en-US` or `pt-BR`.
+- **Built-in anti-AI pass:** Immediately after drafting each section, the skill runs `python3 tools/check_ai_cliches.py`, strips filler transitions, checks inferential verb strength against `03_rigor_audit.md`, and inserts up to 10 surgical `% [HUMAN REWRITE | reason: ...]` comments marking high-authorship passages for you to rewrite in your own voice.
+- **Researcher action:** Rewrite each marked passage in your own voice and delete the `% [HUMAN REWRITE ...]` comment lines.
+- **Exit condition:** Clean `pdflatex`+`bibtex` compile (if installed), run `ceteris-check` (`integrity.manuscript_check: "PASS"`), and confirm approval in chat -> `stage_4_writing: "APPROVED"`.
+
+### Stage 5: `ceteris-review`
+- **Hard prerequisite:** `integrity.manuscript_check == "PASS"`.
+- **Step A (Referee #2):** Read-only hostile peer review written to `artifacts/05_referee_report.md` with Major (`M1..Mk`) and Minor (`m1..mj`) objections and concrete mitigations. If you edit the paper to address objections, re-run `ceteris-check` before Step B.
+- **Step B (Submission Package):** Journal formatting & blind-copy checklist, point-by-point `paper/submission/response_to_referees.md`, and concise 1-page `paper/submission/cover_letter.md`.
+- **Exit condition:** Confirm approval in chat -> `stage_5_submission: "APPROVED"`.
+
+---
+
+## 5. Domain Modules (`active_domains` in `STATE.md`)
+
+Select up to **2** domain codes in `STATE.md` (e.g., `active_domains: ["DV", "EM"]`) to inject subfield checklists across Stages 2–5:
+- **`TE` (`domain-economic-theory`):** Primitives, assumptions, equilibrium existence/uniqueness, proofs, comparative statics.
+- **`EM` (`domain-econometrics`):** DGP, moment conditions, asymptotics, time series/panel diagnostics, clustering/wild bootstrap.
+- **`DV` (`domain-development`):** Staggered DiD (Callaway-Sant'Anna/Sun-Abraham), IV relevance/exclusion, RDD manipulation/bandwidths, survey weights.
+- **`EI` (`domain-industrial-org`):** Market definition, rejecting naive SCP regressions, demand/BLP endogeneity, TFPQ vs. TFPR, regulation & auctions.
+
+Want to add a new subfield (e.g., Macroeconomics `MA`, Finance `FN`, Public Economics `EP`)? Follow [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
+
+## 6. Troubleshooting & Tips
+
+- **Lost track after a long session?** Run `ceteris-recap` — never rely on chat scrollback alone.
+- **`ceteris-check` returned `VETO`?** Open `artifacts/06_integrity_audit.md` for exact `file:line` violations. Fix the underlying `.tex`, `refs.bib`, or script (using `ceteris-search`, `ceteris-analysis`, or `ceteris-write`), then run `ceteris-check` again.
+- **LaTeX compilation check:** Run from `paper/`:
+  ```bash
+  pdflatex -interaction=nonstopmode main.tex && bibtex main && pdflatex -interaction=nonstopmode main.tex
+  ```
+- **Manual script execution (optional / CI):**
+  - `python3 tools/check_env.py --skip-network`
+  - `python3 tools/check_integrity.py`
+  - `python3 tools/query_openalex.py --query "staggered difference in differences" --limit 5`

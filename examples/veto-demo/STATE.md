@@ -5,20 +5,25 @@ language: "en-US"
 target_journal: "Journal of Development Economics"
 jel_codes: ["D22", "G21", "O16"]
 active_domains: ["DV", "EM"]
-current_phase: 6
+current_stage: 4
 
-gates:
-  gate_1_design: "APPROVED"
-  gate_2_lit_rigor: "APPROVED"
-  gate_a_empirical_in: "PASS"
-  gate_3_results: "APPROVED"
-  gate_human_voice: "COMPLETED"
-  gate_b_manuscript_in: "PENDING"
-  gate_4_submission: "PENDING"
+stages:
+  stage_1_design: "APPROVED"
+  stage_2_literature: "APPROVED"
+  stage_3_analysis: "APPROVED"
+  stage_4_writing: "IN_PROGRESS"
+  stage_5_submission: "PENDING"
+
+integrity:
+  empirical_check: "PASS"
+  manuscript_check: "PENDING"
 ---
 
-## Architectural Decisions
+## Current Focus
+- Pending `ceteris-check` manuscript audit (expected `VETO`).
+
+## Locked Decisions
 - Intentional fixture for Ceteris VETO regression testing.
 
-## Pending Items / Veto Log (`IN`)
-- Pending Gate B check.
+## Integrity / Veto Log
+- Pending Manuscript Check.
